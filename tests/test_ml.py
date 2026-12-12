@@ -34,3 +34,8 @@ def test_baseline_model(customers):
 
 
 # ---- my own tests below ----
+
+def test_custom_threshold_boundary():
+    assert ml_utils.apply_threshold(
+        [0.29, 0.30, 0.31], 0.30
+    ) == [0, 1, 1]
