@@ -62,3 +62,16 @@ def test_split_and_scale_training_only():
     assert a.mean(axis=0).tolist() == pytest.approx(
         [0.0, 0.0], abs=1e-6
     )
+
+def test_confusion_counts():
+    y_true = [1, 0, 1, 1, 0, 0, 1, 0]
+    y_pred = [1, 0, 0, 1, 1, 0, 0, 0]
+
+    assert ml_utils.confusion_counts(
+        y_true, y_pred
+    ) == (3, 1, 2, 2)
+
+
+def test_confusion_false_positive_and_negative():
+    assert ml_utils.confusion_counts([0], [1]) == (0, 1, 0, 0)
+    assert ml_utils.confusion_counts([1], [0]) == (0, 0, 1, 0)
