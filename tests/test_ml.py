@@ -39,3 +39,13 @@ def test_custom_threshold_boundary():
     assert ml_utils.apply_threshold(
         [0.29, 0.30, 0.31], 0.30
     ) == [0, 1, 1]
+
+def test_encode_labels_case_and_spaces():
+    assert ml_utils.encode_labels(
+        ["Yes", " no ", "YES", "No"]
+    ) == [1, 0, 1, 0]
+
+
+def test_encode_labels_invalid():
+    with pytest.raises(KeyError):
+        ml_utils.encode_labels(["maybe"])
