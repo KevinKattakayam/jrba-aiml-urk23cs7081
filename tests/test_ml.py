@@ -108,3 +108,127 @@ def test_f1_both_zero():
 def test_f1_one_zero():
     assert ml_utils.f1(0.8, 0) == 0.0
     assert ml_utils.f1(0, 0.8) == 0.0
+
+def test_clean_customers_input_unchanged():
+    raw = prep.load_raw("data/customers.csv")
+    original = raw.copy(deep=True)
+
+    clean = prep.clean_customers(raw)
+
+    pd.testing.assert_frame_equal(raw, original)
+    assert clean["customer_id"].is_unique
+    assert clean["churned"].sum() == 158
+    assert clean["avg_speed_mbps"].isna().sum() == 31
+
+
+def test_churn_rate_by_payment_mode(customers):
+    result = prep.churn_rate_by(customers, "payment_mode")
+
+    assert list(result.index) == ["AutoPay", "Cash", "UPI"]
+    assert result.to_dict() == {
+        "AutoPay": 15.9,
+        "Cash": 37.9,
+        "UPI": 23.8
+    }
+
+
+def test_prep_cli(tmp_path, monkeypatch, capsys):
+    from pathlib import Path
+
+    source = Path("data/customers.csv").resolve()
+    monkeypatch.chdir(tmp_path)
+
+    assert prep.main([str(source)]) == 0
+
+    output = capsys.readouterr()
+
+    assert output.out.splitlines() == [
+        "Raw rows: 621",
+        "Clean rows: 600",
+        "Churn rate: 26.3%",
+        "Missing avg_speed_mbps: 31"
+    ]
+
+    assert (tmp_path / "out/customers_clean.csv").is_file()
+    assert (tmp_path / "out/eda.png").is_file()
+
+def test_train_test_split(customers):
+    X_train, X_test, y_train, y_test = train.split_data(customers)
+
+    assert len(X_train) == 450
+    assert len(X_test) == 150
+    assert y_train.sum() == 118
+    assert y_test.sum() == 40
+    assert X_train.shape[1] == 8
+    assert not set(X_train.index) & set(X_test.index)
+
+
+def test_group_report():
+    result = train.group_report(
+        [1, 0, 0, 1, 1],
+        [1, 1, 0, 0, 1],
+        ["B", "A", "A", "B", "B"]
+    )
+
+    assert list(result.index) == ["A", "B"]
+    assert result.loc["A", "customers"] == 2
+    assert result.loc["A", "actual_churn_pct"] == 0.0
+    assert result.loc["A", "predicted_churn_pct"] == 50.0
+    assert result.loc["A", "recall"] == 0.0
+    assert result.loc["B", "recall"] == 0.667
+
+
+def test_pipeline_training_median(customers):
+    X_train, X_test, y_train, y_test = train.split_data(customers)
+
+    pipe = train.build_pipeline(
+        train.LogisticRegression(max_iter=1000)
+    )
+
+    pipe.fit(X_train, y_train)
+
+    preprocessor = pipe.named_steps["preprocessor"]
+    imputer = preprocessor.named_transformers_["num"].named_steps["imputer"]
+
+    index = train.NUMERIC.index("avg_speed_mbps")
+
+    assert imputer.statistics_[index] == pytest.approx(
+        X_train["avg_speed_mbps"].median()
+    )
+
+def test_ticket_model_evaluation():
+    df = pd.read_csv("data/tickets.csv")
+
+    model, metrics, X_test, y_test = tickets.train_and_evaluate(df)
+
+    assert len(X_test) == 60
+    assert metrics["accuracy"] == 0.967
+    assert metrics["macro_f1"] == 0.963
+
+    assert tickets.top_words(model, "billing") == [
+        "bill", "for", "but", "payment", "month"
+    ]
+
+
+def test_ticket_needs_human():
+    df = pd.read_csv("data/tickets.csv")
+
+    model = tickets.build_text_model()
+    model.fit(df["text"], df["category"])
+
+    assert tickets.predict_ticket(model, "hello") == (
+        "needs_human", 0.36
+    )
+
+    assert tickets.predict_ticket(model, "இணையம்") == (
+        "needs_human", 0.28
+    )
+
+
+def test_ticket_cli_no_arguments(capsys):
+    assert tickets.main([]) == 1
+
+    output = capsys.readouterr()
+
+    assert output.out == ""
+    assert output.err.strip() == 'Usage: python tickets.py "<ticket text>"'
