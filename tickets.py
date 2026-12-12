@@ -1,3 +1,4 @@
+# AI-assisted (ChatGPT), checked by me.
 import re
 import sys
 import pandas as pd
@@ -17,12 +18,14 @@ CATEGORIES = [
 ]
 
 
+# AI-assisted (ChatGPT), checked by me.
 def clean_text(text):
     text = text.lower()
     text = re.sub(r"[^a-z0-9 ]", " ", text)
     return " ".join(text.split())
 
 
+# AI-assisted (ChatGPT), checked by me.
 def build_text_model():
     return Pipeline([
         ("tfidf", TfidfVectorizer(
@@ -32,6 +35,7 @@ def build_text_model():
         ("nb", MultinomialNB(alpha=0.1))
     ])
 
+# AI-assisted (ChatGPT), checked by me.
 def train_and_evaluate(df):
     X_train, X_test, y_train, y_test = train_test_split(
         df["text"],
@@ -55,6 +59,7 @@ def train_and_evaluate(df):
 
     return model, metrics, X_test, y_test
 
+# AI-assisted (ChatGPT), checked by me.
 def top_words(model, category, n=5):
     tfidf = model.named_steps["tfidf"]
     nb = model.named_steps["nb"]
@@ -70,6 +75,7 @@ def top_words(model, category, n=5):
 
     return [str(word) for word, score in ranked[:n]]
 
+# AI-assisted (ChatGPT), checked by me.
 def predict_ticket(model, text, min_confidence=0.5):
     probabilities = model.predict_proba([text])[0]
 
@@ -82,6 +88,7 @@ def predict_ticket(model, text, min_confidence=0.5):
 
     return category, round(probability, 2)
 
+# AI-assisted (ChatGPT), checked by me.
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
 

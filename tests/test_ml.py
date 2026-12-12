@@ -35,21 +35,25 @@ def test_baseline_model(customers):
 
 # ---- my own tests below ----
 
+# AI-assisted (ChatGPT), checked by me.
 def test_custom_threshold_boundary():
     assert ml_utils.apply_threshold(
         [0.29, 0.30, 0.31], 0.30
     ) == [0, 1, 1]
 
+# AI-assisted (ChatGPT), checked by me.
 def test_encode_labels_case_and_spaces():
     assert ml_utils.encode_labels(
         ["Yes", " no ", "YES", "No"]
     ) == [1, 0, 1, 0]
 
 
+# AI-assisted (ChatGPT), checked by me.
 def test_encode_labels_invalid():
     with pytest.raises(KeyError):
         ml_utils.encode_labels(["maybe"])
 
+# AI-assisted (ChatGPT), checked by me.
 def test_split_and_scale_training_only():
     X = [[float(i), float(i * i)] for i in range(40)]
     y = [0] * 28 + [1] * 12
@@ -63,6 +67,7 @@ def test_split_and_scale_training_only():
         [0.0, 0.0], abs=1e-6
     )
 
+# AI-assisted (ChatGPT), checked by me.
 def test_confusion_counts():
     y_true = [1, 0, 1, 1, 0, 0, 1, 0]
     y_pred = [1, 0, 0, 1, 1, 0, 0, 0]
@@ -72,22 +77,26 @@ def test_confusion_counts():
     ) == (3, 1, 2, 2)
 
 
+# AI-assisted (ChatGPT), checked by me.
 def test_confusion_false_positive_and_negative():
     assert ml_utils.confusion_counts([0], [1]) == (0, 1, 0, 0)
     assert ml_utils.confusion_counts([1], [0]) == (0, 0, 1, 0)
 
+# AI-assisted (ChatGPT), checked by me.
 def test_precision_recall_no_predicted_positives():
     assert ml_utils.precision_recall(
         [1, 1, 0], [0, 0, 0]
     ) == (0.0, 0.0)
 
 
+# AI-assisted (ChatGPT), checked by me.
 def test_precision_recall_no_actual_positives():
     assert ml_utils.precision_recall(
         [0, 0, 0], [1, 0, 0]
     ) == (0.0, 0.0)
 
 
+# AI-assisted (ChatGPT), checked by me.
 def test_precision_recall_normal():
     y_true = [1, 0, 1, 1, 0, 0, 1, 0]
     y_pred = [1, 0, 0, 1, 1, 0, 0, 0]
@@ -96,19 +105,23 @@ def test_precision_recall_normal():
         y_true, y_pred
     ) == (0.667, 0.5)
 
+# AI-assisted (ChatGPT), checked by me.
 def test_f1_harmonic_mean():
     assert ml_utils.f1(1.0, 0.5) == 0.667
     assert ml_utils.f1(0.667, 0.5) == 0.572
 
 
+# AI-assisted (ChatGPT), checked by me.
 def test_f1_both_zero():
     assert ml_utils.f1(0, 0) == 0.0
 
 
+# AI-assisted (ChatGPT), checked by me.
 def test_f1_one_zero():
     assert ml_utils.f1(0.8, 0) == 0.0
     assert ml_utils.f1(0, 0.8) == 0.0
 
+# AI-assisted (ChatGPT), checked by me.
 def test_clean_customers_input_unchanged():
     raw = prep.load_raw("data/customers.csv")
     original = raw.copy(deep=True)
@@ -121,6 +134,7 @@ def test_clean_customers_input_unchanged():
     assert clean["avg_speed_mbps"].isna().sum() == 31
 
 
+# AI-assisted (ChatGPT), checked by me.
 def test_churn_rate_by_payment_mode(customers):
     result = prep.churn_rate_by(customers, "payment_mode")
 
@@ -132,6 +146,7 @@ def test_churn_rate_by_payment_mode(customers):
     }
 
 
+# AI-assisted (ChatGPT), checked by me.
 def test_prep_cli(tmp_path, monkeypatch, capsys):
     from pathlib import Path
 
@@ -152,6 +167,7 @@ def test_prep_cli(tmp_path, monkeypatch, capsys):
     assert (tmp_path / "out/customers_clean.csv").is_file()
     assert (tmp_path / "out/eda.png").is_file()
 
+# AI-assisted (ChatGPT), checked by me.
 def test_train_test_split(customers):
     X_train, X_test, y_train, y_test = train.split_data(customers)
 
@@ -163,6 +179,7 @@ def test_train_test_split(customers):
     assert not set(X_train.index) & set(X_test.index)
 
 
+# AI-assisted (ChatGPT), checked by me.
 def test_group_report():
     result = train.group_report(
         [1, 0, 0, 1, 1],
@@ -178,6 +195,7 @@ def test_group_report():
     assert result.loc["B", "recall"] == 0.667
 
 
+# AI-assisted (ChatGPT), checked by me.
 def test_pipeline_training_median(customers):
     X_train, X_test, y_train, y_test = train.split_data(customers)
 
@@ -196,6 +214,7 @@ def test_pipeline_training_median(customers):
         X_train["avg_speed_mbps"].median()
     )
 
+# AI-assisted (ChatGPT), checked by me.
 def test_ticket_model_evaluation():
     df = pd.read_csv("data/tickets.csv")
 
@@ -210,6 +229,7 @@ def test_ticket_model_evaluation():
     ]
 
 
+# AI-assisted (ChatGPT), checked by me.
 def test_ticket_needs_human():
     df = pd.read_csv("data/tickets.csv")
 
@@ -225,6 +245,7 @@ def test_ticket_needs_human():
     )
 
 
+# AI-assisted (ChatGPT), checked by me.
 def test_ticket_cli_no_arguments(capsys):
     assert tickets.main([]) == 1
 

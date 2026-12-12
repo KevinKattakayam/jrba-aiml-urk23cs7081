@@ -1,3 +1,4 @@
+# AI-assisted (ChatGPT), checked by me.
 from sklearn.model_selection import train_test_split
 from sklearn.dummy import DummyClassifier
 from sklearn.compose import ColumnTransformer
@@ -31,6 +32,7 @@ FEATURES = NUMERIC + CATEGORICAL
 TARGET = "churned"
 
 
+# AI-assisted (ChatGPT), checked by me.
 def split_data(df, features=FEATURES):
     return train_test_split(
         df[features],
@@ -40,6 +42,7 @@ def split_data(df, features=FEATURES):
         random_state=42,
     )
 
+# AI-assisted (ChatGPT), checked by me.
 def build_pipeline(model, numeric=NUMERIC, categorical=CATEGORICAL):
     numeric_pipeline = Pipeline([
         ("imputer", SimpleImputer(strategy="median")),
@@ -56,6 +59,7 @@ def build_pipeline(model, numeric=NUMERIC, categorical=CATEGORICAL):
         ("model", model)
     ])
 
+# AI-assisted (ChatGPT), checked by me.
 def evaluate(pipe, X_test, y_test):
     pred = pipe.predict(X_test)
 
@@ -75,6 +79,7 @@ def evaluate(pipe, X_test, y_test):
         ).tolist()
     }
 
+# AI-assisted (ChatGPT), checked by me.
 def group_report(y_true, y_pred, groups):
     df = pd.DataFrame({
         "actual": list(y_true),
@@ -114,6 +119,7 @@ def group_report(y_true, y_pred, groups):
         ]
     ).set_index("group").sort_index()
 
+# AI-assisted (ChatGPT), checked by me.
 def main():
     df = clean_customers(load_raw("data/customers.csv"))
 

@@ -1,12 +1,15 @@
+# AI-assisted (ChatGPT), checked by me.
 import pandas as pd
 import sys
 from pathlib import Path
 import matplotlib.pyplot as plt
 
+# AI-assisted (ChatGPT), checked by me.
 def load_raw(path):
     return pd.read_csv(path, dtype=str, keep_default_na=False)
 
 
+# AI-assisted (ChatGPT), checked by me.
 def clean_customers(raw):
     df = raw.copy(deep=True)
 
@@ -57,6 +60,7 @@ def clean_customers(raw):
 
     return df[raw.columns].reset_index(drop=True)
 
+# AI-assisted (ChatGPT), checked by me.
 def churn_rate_by(df, column):
     return (
         df.groupby(column)["churned"]
@@ -67,6 +71,7 @@ def churn_rate_by(df, column):
     )
 
 
+# AI-assisted (ChatGPT), checked by me.
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
     path = args[0] if args else "data/customers.csv"
