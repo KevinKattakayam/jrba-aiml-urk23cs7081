@@ -24,7 +24,7 @@ The leakage experiment achieved high accuracy because final_bill_raised contains
 
 # 4. Fairness check
 
-Rural customers had a recall of 0.500, while urban customers had a recall of [verified Urban recall]. This difference may be caused by differences in customer behaviour, other input features or limited data. Group performance should be monitored regularly to improve fairness.
+Rural customers had a recall of 0.500, while urban customers had a recall of 0.682. This difference may be caused by differences in customer behaviour, other input features or limited data. Group performance should be monitored regularly to improve fairness.
 
 # 5. Limitations and safe use
 
