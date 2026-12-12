@@ -75,3 +75,23 @@ def test_confusion_counts():
 def test_confusion_false_positive_and_negative():
     assert ml_utils.confusion_counts([0], [1]) == (0, 1, 0, 0)
     assert ml_utils.confusion_counts([1], [0]) == (0, 0, 1, 0)
+
+def test_precision_recall_no_predicted_positives():
+    assert ml_utils.precision_recall(
+        [1, 1, 0], [0, 0, 0]
+    ) == (0.0, 0.0)
+
+
+def test_precision_recall_no_actual_positives():
+    assert ml_utils.precision_recall(
+        [0, 0, 0], [1, 0, 0]
+    ) == (0.0, 0.0)
+
+
+def test_precision_recall_normal():
+    y_true = [1, 0, 1, 1, 0, 0, 1, 0]
+    y_pred = [1, 0, 0, 1, 1, 0, 0, 0]
+
+    assert ml_utils.precision_recall(
+        y_true, y_pred
+    ) == (0.667, 0.5)
