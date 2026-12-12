@@ -95,3 +95,16 @@ def test_precision_recall_normal():
     assert ml_utils.precision_recall(
         y_true, y_pred
     ) == (0.667, 0.5)
+
+def test_f1_harmonic_mean():
+    assert ml_utils.f1(1.0, 0.5) == 0.667
+    assert ml_utils.f1(0.667, 0.5) == 0.572
+
+
+def test_f1_both_zero():
+    assert ml_utils.f1(0, 0) == 0.0
+
+
+def test_f1_one_zero():
+    assert ml_utils.f1(0.8, 0) == 0.0
+    assert ml_utils.f1(0, 0.8) == 0.0
